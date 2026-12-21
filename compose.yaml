@@ -36,7 +36,7 @@ services:
       - "127.0.0.1:1025:1025"
       - "127.0.0.1:8025:8025"
   redis:
-    image: redis:7.4-alpine
+    image: redis:8.12-alpine
     profiles: ["cache"]
     command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru", "--save", "", "--appendonly", "no"]
     ports:
