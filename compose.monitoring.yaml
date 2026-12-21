@@ -28,7 +28,7 @@ services:
       - grafana-data:/var/lib/grafana
     mem_limit: 512m
   loki:
-    image: grafana/loki:3.6.3
+    image: grafana/loki:3.7.11
     profiles: [monitoring]
     network_mode: host
     command: [-config.file=/etc/loki/loki.yml]
