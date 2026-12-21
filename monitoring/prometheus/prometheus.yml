@@ -1,0 +1,39 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+rule_files:
+  - recording-rules.yml
+  - alerts/*.yml
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["127.0.0.1:19093"]
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["127.0.0.1:19090"]
+  - job_name: gramsupply-app
+    metrics_path: /api/metrics
+    authorization:
+      credentials_file: /run/gramsupply/metrics-secret
+    static_configs:
+      - targets: ["127.0.0.1:3001"]
+  - job_name: host
+    static_configs:
+      - targets: ["127.0.0.1:19100"]
+  - job_name: monitoring
+    static_configs:
+      - targets: ["127.0.0.1:13100", "127.0.0.1:13200", "127.0.0.1:12346", "127.0.0.1:19093", "127.0.0.1:13000"]
+  - job_name: availability
+    metrics_path: /probe
+    params:
+      module: [http_local]
+    static_configs:
+      - targets: ["http://127.0.0.1:3001/api/health", "http://127.0.0.1:3001/api/health/ready"]
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: "127.0.0.1:19115"

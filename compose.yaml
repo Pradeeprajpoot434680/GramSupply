@@ -1,0 +1,52 @@
+services:
+  postgres:
+    image: postgis/postgis:17-3.7-alpine
+    environment:
+      POSTGRES_DB: gramsupply
+      POSTGRES_USER: gramsupply
+      POSTGRES_PASSWORD: local-development
+    ports:
+      - "127.0.0.1:${LOCAL_POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gramsupply -d gramsupply"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  object-storage:
+    image: chrislusf/seaweedfs:4.55
+    command: ["mini", "-dir=/data"]
+    environment:
+      AWS_ACCESS_KEY_ID: ${LOCAL_STORAGE_ACCESS_KEY:-gramsupply-dev}
+      AWS_SECRET_ACCESS_KEY: ${LOCAL_STORAGE_SECRET_KEY:-gramsupply-local-only}
+      S3_BUCKET: ${LOCAL_STORAGE_BUCKET:-gramsupply-images}
+    ports:
+      - "127.0.0.1:9000:8333"
+    volumes:
+      - objectdata:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8333/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  mailpit:
+    image: axllent/mailpit:v1.27.8
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+  redis:
+    image: redis:7.4-alpine
+    profiles: ["cache"]
+    command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru", "--save", "", "--appendonly", "no"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  objectdata:
+  pgdata:

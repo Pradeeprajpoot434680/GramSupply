@@ -1,0 +1,3 @@
+# Disaster Recovery Plan
+
+Declare an incident, assign a recovery owner and preserve logs and provider records. Pause writes, external payment operations and background workers while selecting the verified recovery point. Restore into separate database and object destinations. Run the drill verification and reconcile durable jobs against provider receipts before enabling their workers. Approve data loss relative to the selected point, route traffic to the verified target and reopen gradually. Preserve the original resources for investigation. Use [incident management](../operations/INCIDENT_MANAGEMENT.md) and [business continuity](../operations/BUSINESS_CONTINUITY.md).

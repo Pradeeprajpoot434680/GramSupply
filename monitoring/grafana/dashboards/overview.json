@@ -1,0 +1,112 @@
+{
+  "uid": "gramsupply-overview",
+  "title": "GramSupply overview",
+  "schemaVersion": 39,
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "refresh": "15s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "API request rate",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gramsupply-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "gramsupply:api_requests:rate5m",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "gramsupply-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "API p95 seconds",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gramsupply-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "gramsupply:api_p95_seconds:rate5m",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "gramsupply-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Blackbox availability",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gramsupply-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "probe_success",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "gramsupply-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Monitoring targets",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gramsupply-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=~\"host|monitoring\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "gramsupply-prometheus"
+          }
+        }
+      ]
+    }
+  ]
+}

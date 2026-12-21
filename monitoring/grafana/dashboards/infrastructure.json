@@ -1,0 +1,137 @@
+{
+  "uid": "gramsupply-infrastructure",
+  "title": "Host and application resources",
+  "schemaVersion": 39,
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "refresh": "15s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Host CPU busy fraction",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gramsupply-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1 - avg(rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "gramsupply-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Available host memory",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gramsupply-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "node_memory_MemAvailable_bytes",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "gramsupply-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Host network receive rate",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gramsupply-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(node_network_receive_bytes_total[5m])",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "gramsupply-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Node.js resident memory",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gramsupply-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "gramsupply_node_resident_memory_bytes",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "gramsupply-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Node.js CPU",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gramsupply-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(gramsupply_node_cpu_seconds_total[5m])",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "gramsupply-prometheus"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+groups:
+  - name: gramsupply.backup
+    rules:
+      - alert: GramSupplyBackupFailed
+        expr: gramsupply_backup_last_run_success == 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: The last monitored backup failed
+      - alert: GramSupplyBackupStale
+        expr: time() - gramsupply_backup_snapshot_timestamp_seconds > 86400
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: The latest verified backup snapshot is older than 24 hours
+      - alert: GramSupplyBackupSignalMissing
+        expr: absent(gramsupply_backup_last_run_success)
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: The backup monitor has no run status

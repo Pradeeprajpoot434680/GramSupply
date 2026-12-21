@@ -1,0 +1,21 @@
+groups:
+  - name: gramsupply-application
+    rules:
+      - alert: GramSupplyApplicationUnavailable
+        expr: probe_success{job="availability"} == 0
+        for: 30s
+        labels: {severity: critical}
+        annotations:
+          summary: "GramSupply health probe failed"
+      - alert: GramSupplyMetricsUnavailable
+        expr: up{job="gramsupply-app"} == 0
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: "Authenticated application metrics are unavailable"
+      - alert: GramSupplyApiErrorRateHigh
+        expr: (sum(rate(gramsupply_api_duration_seconds_count{status_class="5xx"}[5m])) / sum(rate(gramsupply_api_duration_seconds_count[5m]))) > 0.05 and sum(rate(gramsupply_api_duration_seconds_count[5m])) > 1
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "API error ratio exceeds five percent"

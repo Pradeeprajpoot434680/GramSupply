@@ -1,0 +1,32 @@
+{
+  "crons": [
+    {
+      "path": "/api/jobs/run/expire-checkouts",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/jobs/run/delivery",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/jobs/run/mail",
+      "schedule": "* * * * *"
+    },
+    {
+      "path": "/api/jobs/run/provider-reconciliation",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/jobs/run/reconciliation",
+      "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/jobs/run/auth-retention",
+      "schedule": "15 3 * * *"
+    },
+    {
+      "path": "/api/jobs/run/storage-cleanup",
+      "schedule": "*/10 * * * *"
+    }
+  ]
+}

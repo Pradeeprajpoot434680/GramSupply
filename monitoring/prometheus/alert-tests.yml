@@ -1,0 +1,57 @@
+rule_files:
+  - alerts/*.yml
+evaluation_interval: 15s
+tests:
+  - interval: 15s
+    input_series:
+      - series: 'gramsupply_database_probe_up{job="gramsupply-app"}'
+        values: '1 1 0 0 0 0 1 1'
+      - series: 'gramsupply_queue_dead_letters{queue="mail"}'
+        values: '0 0 1 1 1 1 0 0'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: GramSupplyDatabaseUnavailable
+        exp_alerts:
+          - exp_labels: {job: gramsupply-app, severity: critical}
+            exp_annotations: {summary: "Application cannot read PostgreSQL monitoring data"}
+      - eval_time: 1m
+        alertname: GramSupplyDeadLetter
+        exp_alerts:
+          - exp_labels: {queue: mail, severity: warning}
+            exp_annotations: {summary: "Unresolved queue work needs review"}
+      - eval_time: 1m45s
+        alertname: GramSupplyDatabaseUnavailable
+        exp_alerts: []
+  - interval: 1m
+    input_series:
+      - series: gramsupply_backup_last_run_success
+        values: '0+0x5'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: GramSupplyBackupFailed
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: The last monitored backup failed
+  - interval: 1m
+    input_series:
+      - series: gramsupply_backup_snapshot_timestamp_seconds
+        values: '0+0x1452'
+    alert_rule_test:
+      - eval_time: 24h8m
+        alertname: GramSupplyBackupStale
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+            exp_annotations:
+              summary: The latest verified backup snapshot is older than 24 hours
+  - interval: 1m
+    alert_rule_test:
+      - eval_time: 31m
+        alertname: GramSupplyBackupSignalMissing
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: The backup monitor has no run status

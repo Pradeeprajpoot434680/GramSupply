@@ -1,0 +1,7 @@
+groups:
+  - name: gramsupply-api
+    rules:
+      - record: gramsupply:api_requests:rate5m
+        expr: sum by (operation) (rate(gramsupply_api_duration_seconds_count[5m]))
+      - record: gramsupply:api_p95_seconds:rate5m
+        expr: histogram_quantile(0.95, sum by (operation, le) (rate(gramsupply_api_duration_seconds_bucket[5m])))

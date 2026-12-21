@@ -1,0 +1,11 @@
+# Supabase setup
+
+Provision separate staging and production projects after approval. Use the Prisma connection role described in the Supabase guide. Put the transaction-pooler connection on DATABASE_URL with the documented Prisma options, and use the direct or session-pooler connection on DIRECT_URL for migrations. Verify PostGIS is available and run the checked-in migrations on a staging database. Retain the application's RLS settings and keep protected commerce tables out of browser access. [Supabase Prisma setup](https://supabase.com/docs/guides/database/prisma)
+
+Create a private Storage bucket, set STORAGE_PROVIDER=supabase and the Supabase URL, bucket and server-only service role credential. Verify a permitted upload and authorized read, then confirm unrelated users receive an access denial. Keep staging credentials separate from production.
+
+Use `DATABASE_URL` for the transaction pooler and `DIRECT_URL` for the direct or session connection. Use TLS and tune Prisma's connection limit and pool timeout for the chosen hosting capacity. Confirm PostGIS extension presence using the integration check. Enable it in the provider dashboard if permissions require it. [Prisma pooler configuration](https://www.prisma.io/docs/orm/v6/prisma-client/setup-and-configuration/databases-connections/pgbouncer)
+
+The application stores portable object identifiers and serves private files through authorized server routes. The storage URL probe verifies that the configured bucket is private. Product and store artwork can optionally use a one-minute signed redirect after the same app access check.
+
+For an approved asset transfer, prepare a JSON array of explicitly reviewed object keys from the corresponding database metadata. With the local source active and the private destination credentials loaded, run `pnpm storage:copy-approved /path/to/manifest.json` for a dry run. After separate data-transfer approval, append `--apply-approved-transfer`. The script verifies destination hashes and leaves the local buckets and database unchanged. Move database records through a separately approved migration so the same object references still resolve. Never mix demo data into a production restore.

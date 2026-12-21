@@ -1,0 +1,10 @@
+modules:
+  http_local:
+    prober: http
+    timeout: 4s
+    http:
+      method: GET
+      follow_redirects: false
+      ip_protocol_fallback: false
+      preferred_ip_protocol: ip4
+      valid_status_codes: [200]

@@ -1,0 +1,9 @@
+groups:
+  - name: gramsupply-database
+    rules:
+      - alert: GramSupplyDatabaseUnavailable
+        expr: gramsupply_database_probe_up == 0
+        for: 30s
+        labels: {severity: critical}
+        annotations:
+          summary: "Application cannot read PostgreSQL monitoring data"

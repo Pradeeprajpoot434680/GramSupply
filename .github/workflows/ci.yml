@@ -1,0 +1,108 @@
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_call:
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:17-3.7-alpine
+        env:
+          POSTGRES_USER: gramsupply
+          POSTGRES_PASSWORD: ci-local
+          POSTGRES_DB: gramsupply_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U gramsupply -d gramsupply_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7.4-alpine
+        ports:
+          - 6379:6379
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
+    timeout-minutes: 25
+    env:
+      APP_ENV: development
+      DATABASE_URL: postgresql://gramsupply:ci-local@127.0.0.1:5432/gramsupply
+      DIRECT_URL: postgresql://gramsupply:ci-local@127.0.0.1:5432/gramsupply
+      TEST_DATABASE_URL: postgresql://gramsupply:ci-local@127.0.0.1:5432/gramsupply_test
+      AUTH_SECRET: local-ci-only-secret-for-gramsupply-testing
+      STORAGE_PROVIDER: local
+      LOCAL_STORAGE_ENDPOINT: http://127.0.0.1:9000
+      LOCAL_STORAGE_ACCESS_KEY: gramsupply-dev
+      LOCAL_STORAGE_SECRET_KEY: gramsupply-local-only
+      LOCAL_STORAGE_BUCKET: gramsupply-images
+      TEST_LOCAL_STORAGE: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm security:secrets
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm security:sbom
+      - name: Audit runtime dependencies
+        run: pnpm audit --prod --audit-level high --json > .artifacts/dependency-audit.json
+      - run: docker compose up -d --wait object-storage mailpit
+      - run: DATABASE_URL="$TEST_DATABASE_URL" DIRECT_URL="$TEST_DATABASE_URL" pnpm db:deploy
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm --filter @gramsupply/mobile typecheck
+      - run: mkdir -p .artifacts
+      - run: pnpm test --maxWorkers=2 --reporter=default --reporter=junit --outputFile.junit=.artifacts/tests.xml
+      - name: Real Redis cache integration
+        env:
+          TEST_REDIS_URL: redis://127.0.0.1:6379
+        run: pnpm exec vitest run tests/cache.database.test.ts --reporter=default --reporter=junit --outputFile.junit=.artifacts/cache.xml
+      - run: DATABASE_URL="$TEST_DATABASE_URL" DIRECT_URL="$TEST_DATABASE_URL" pnpm db:check-consistency
+      - run: pnpm build
+      - name: Passive HTTP security verification
+        env:
+          DATABASE_URL: postgresql://gramsupply:ci-local@127.0.0.1:5432/gramsupply_test
+          DIRECT_URL: postgresql://gramsupply:ci-local@127.0.0.1:5432/gramsupply_test
+          NEXTAUTH_URL: http://127.0.0.1:3012
+          VERIFICATION_ORIGIN: http://127.0.0.1:3012
+        run: |
+          node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3012 > /tmp/gramsupply-ci-next.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl --fail --silent "$VERIFICATION_ORIGIN/api/health/ready" >/dev/null; then break; fi
+            sleep 1
+          done
+          pnpm release:health local --passive
+      - name: Verify the support browser workflow
+        env:
+          BROWSER_TEST_PHASE: "6"
+          BROWSER_TEST_DATABASE_URL: postgresql://gramsupply:ci-local@127.0.0.1:5432/gramsupply_phase6_browser
+          SEED_MODE: development
+        run: |
+          docker exec "${{ job.services.postgres.id }}" createdb -U gramsupply gramsupply_phase6_browser
+          DATABASE_URL="$BROWSER_TEST_DATABASE_URL" DIRECT_URL="$BROWSER_TEST_DATABASE_URL" pnpm db:deploy
+          DATABASE_URL="$BROWSER_TEST_DATABASE_URL" DIRECT_URL="$BROWSER_TEST_DATABASE_URL" pnpm db:seed
+          pnpm test:browser
+          docker exec "${{ job.services.postgres.id }}" createdb -U gramsupply -T gramsupply_phase6_browser gramsupply_mobile_browser
+          MOBILE_TEST_DATABASE_URL=postgresql://gramsupply:ci-local@127.0.0.1:5432/gramsupply_mobile_browser pnpm test:mobile
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: ci-evidence
+          path: |
+            .artifacts/*.xml
+            .artifacts/sbom.cdx.json
+            .artifacts/dependency-audit.json
+            .artifacts/deployment-health.json
+          retention-days: 14
+          if-no-files-found: ignore

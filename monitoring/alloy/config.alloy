@@ -1,0 +1,29 @@
+loki.source.file "application" {
+  targets = [{"__path__" = "/var/log/gramsupply/app.log", "service" = "gramsupply"}]
+  forward_to = [loki.process.application.receiver]
+}
+
+loki.process "application" {
+  stage.json {
+    expressions = {"level" = "level", "pipeline" = "schema"}
+    drop_malformed = true
+  }
+  stage.labels {
+    values = {"level" = "level", "pipeline" = "pipeline"}
+  }
+  stage.match {
+    selector = "{service=\"gramsupply\", pipeline!=\"gramsupply.operational.v1\"}"
+    action = "drop"
+    drop_counter_reason = "unapproved_log_schema"
+  }
+  stage.label_drop {
+    values = ["pipeline", "filename"]
+  }
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://127.0.0.1:13100/loki/api/v1/push"
+  }
+}

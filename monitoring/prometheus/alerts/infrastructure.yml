@@ -1,0 +1,15 @@
+groups:
+  - name: gramsupply-infrastructure
+    rules:
+      - alert: GramSupplyHostMemoryPressure
+        expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.1
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Host available memory is below ten percent"
+      - alert: GramSupplyMonitoringTargetUnavailable
+        expr: up{job=~"host|monitoring"} == 0
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "A monitoring target is unavailable"

@@ -1,0 +1,9 @@
+groups:
+  - name: gramsupply-business
+    rules:
+      - alert: GramSupplyLedgerDiscrepancy
+        expr: gramsupply_ledger_reconciliation_findings > 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "Ledger reconciliation reported discrepancies"

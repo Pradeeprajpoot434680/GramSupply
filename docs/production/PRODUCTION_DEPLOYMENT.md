@@ -1,0 +1,3 @@
+# Production Deployment
+
+Secure commercial hosting and data accounts and set the approved production environment values. Run `pnpm env:check`, take and verify the pre-release backup, then run `pnpm db:migrate:deploy` with the migration connection and bootstrap the first administrator. Deploy the verified revision to the restricted origin, then run `pnpm integrations:check` and `pnpm production:smoke` with `VERIFICATION_ORIGIN` and `APPROVED_VERIFICATION_HOST`. Open public traffic only after owner approval and sign-off on the [launch checklist](COMMERCIAL_LAUNCH_CHECKLIST.md). [Deployment runbook](../PRODUCTION_DEPLOYMENT.md)

@@ -1,0 +1,3 @@
+# Backup Architecture
+
+Use managed PostgreSQL snapshots and PITR plus separately retained private object copies in production. The repository’s local adapter captures PostgreSQL and referenced SeaweedFS objects in an authenticated bundle. It exports a repeatable-read snapshot shared by `pg_dump`, count collection and object-reference lookup. Pause application writes, workers and object deletion before a combined capture. The maintenance switch covers selected commerce actions. See [database backup](DATABASE_BACKUP.md), [object storage backup](OBJECT_STORAGE_BACKUP.md) and [monitoring](BACKUP_MONITORING.md).

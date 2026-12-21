@@ -1,0 +1,74 @@
+{
+  "uid": "gramsupply-backup",
+  "title": "Backup health",
+  "schemaVersion": 39,
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Age of latest verified snapshot (seconds)",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gramsupply-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "time() - gramsupply_backup_snapshot_timestamp_seconds"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Last backup success (1 = success)",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gramsupply-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "gramsupply_backup_last_run_success"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Last backup runtime (seconds)",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gramsupply-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "gramsupply_backup_last_run_duration_seconds"
+        }
+      ]
+    }
+  ]
+}

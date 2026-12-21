@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "GramSupply",
+    "slug": "gramsupply-mobile",
+    "scheme": "gramsupply",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "com.gramsupply.app"
+    },
+    "ios": {
+      "bundleIdentifier": "com.gramsupply.app",
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        },
+        "NSLocalNetworkUsageDescription": "Connects to the GramSupply development server on your local network."
+      }
+    },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow GramSupply to use your location for delivery and address pins."
+        }
+      ]
+    ],
+    "platforms": ["android", "ios"]
+  }
+}

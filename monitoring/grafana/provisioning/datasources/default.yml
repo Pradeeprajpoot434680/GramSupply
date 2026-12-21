@@ -1,0 +1,27 @@
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    uid: gramsupply-prometheus
+    type: prometheus
+    access: proxy
+    url: http://127.0.0.1:19090
+    isDefault: true
+    editable: false
+  - name: Loki
+    uid: gramsupply-loki
+    type: loki
+    access: proxy
+    url: http://127.0.0.1:13100
+    editable: false
+    jsonData:
+      derivedFields:
+        - name: TraceID
+          matcherRegex: '"traceId":"([a-f0-9]{32})"'
+          datasourceUid: gramsupply-tempo
+          url: '$${__value.raw}'
+  - name: Tempo
+    uid: gramsupply-tempo
+    type: tempo
+    access: proxy
+    url: http://127.0.0.1:13200
+    editable: false

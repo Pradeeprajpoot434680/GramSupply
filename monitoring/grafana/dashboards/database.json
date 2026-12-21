@@ -1,0 +1,187 @@
+{
+  "uid": "gramsupply-database",
+  "title": "Database and queues",
+  "schemaVersion": 39,
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "refresh": "15s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Database probe",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gramsupply-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "gramsupply_database_probe_up",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "gramsupply-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "PostgreSQL connections",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gramsupply-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "gramsupply_database_connections",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "gramsupply-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "PostgreSQL lock waiters",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gramsupply-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "gramsupply_database_lock_waiters",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "gramsupply-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Due work",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gramsupply-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "gramsupply_queue_due",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "gramsupply-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Dead letters",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gramsupply-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "gramsupply_queue_dead_letters",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "gramsupply-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Expired leases",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gramsupply-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "gramsupply_queue_expired_leases",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "gramsupply-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Ledger findings",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 48,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gramsupply-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "gramsupply_ledger_reconciliation_findings",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "gramsupply-prometheus"
+          }
+        }
+      ]
+    }
+  ]
+}

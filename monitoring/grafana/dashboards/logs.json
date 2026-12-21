@@ -1,0 +1,62 @@
+{
+  "uid": "gramsupply-logs",
+  "title": "Application and security events",
+  "schemaVersion": 39,
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "refresh": "15s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Recent structured events",
+      "type": "logs",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "gramsupply-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{service=\"gramsupply\"}",
+          "datasource": {
+            "type": "loki",
+            "uid": "gramsupply-loki"
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Warnings and errors",
+      "type": "logs",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "gramsupply-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{service=\"gramsupply\",level=~\"warn|error\"}",
+          "datasource": {
+            "type": "loki",
+            "uid": "gramsupply-loki"
+          }
+        }
+      ]
+    }
+  ]
+}

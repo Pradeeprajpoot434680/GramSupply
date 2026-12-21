@@ -1,0 +1,3 @@
+# Infrastructure cost
+
+For a commercial pilot, Vercel Pro starts at US$20 per month and a Supabase Pro database-only project at US$25 per month. A planning baseline for one app and one database is therefore US$45 per month before overages, taxes, storage and network usage, a domain, maps, communications, gateway fees, additional staging compute and backups. Vercel Hobby is intended for personal, non-commercial use. These list prices are a reference from November 2026 and require verification before purchase. [Vercel Pro](https://vercel.com/docs/plans/pro-plan) · [Supabase pricing guidance](https://supabase.com/kb/faqs/platform/database-only-cost)

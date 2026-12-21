@@ -1,0 +1,8 @@
+name: Passive security verification
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-passive:
+    uses: ./.github/workflows/ci.yml
