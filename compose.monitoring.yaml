@@ -74,7 +74,7 @@ services:
       - ./monitoring/blackbox/config.yml:/etc/blackbox/config.yml:ro
     mem_limit: 100m
   alertmanager:
-    image: prom/alertmanager:v0.28.1
+    image: prom/alertmanager:v0.35.1
     profiles: [monitoring]
     network_mode: host
     command: [--config.file=/etc/alertmanager/alertmanager.yml, --storage.path=/alertmanager, --web.listen-address=127.0.0.1:19093, --cluster.listen-address=]
